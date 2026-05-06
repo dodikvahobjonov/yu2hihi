@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mening Quizim</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            margin: 0;
+        }
+        h1 { color: #1a73e8; margin-bottom: 30px; }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 550px;
+            margin-bottom: 25px;
+        }
+        h3 { color: #3c4043; border-bottom: 2px solid #e8f0fe; padding-bottom: 10px; }
+        
+        .variant {
+            display: block;
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1px solid #dee2e6;
+            transition: all 0.2s;
+        }
+
+        .variant:hover { background: #f1f3f4; }
+
+        /* To'g'ri javob stili */
+        .correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+
+        /* Noto'g'ri javob stili */
+        .wrong {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+        }
+
+        .disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        /* O'ng pastdagi natija oynasi */
+        #result-box {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a73e8;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 1000;
+            min-width: 120px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 Mening Quiz Bot loyiham</h1>
+
+    {% for s in savollar %}
+    <div class="card">
+        <h3>{{ forloop.counter }}. {{ s.matn }}</h3>
+        
+        <!-- Har bir variant bosilganda checkAnswer funksiyasi ishlaydi -->
+        <div class="variant" onclick="checkAnswer(this, '{{ s.variant_a|escapejs }}', '{{ s.togri_javob|escapejs }}')">
+            <b>A)</b> {{ s.variant_a }}
+        </div>
+        <div class="variant" onclick="checkAnswer(this, '{{ s.variant_b|escapejs }}', '{{ s.togri_javob|escapejs }}')">
+            <b>B)</b> {{ s.variant_b }}
+        </div>
+        <div class="variant" onclick="checkAnswer(this, '{{ s.variant_c|escapejs }}', '{{ s.togri_javob|escapejs }}')">
+            <b>C)</b> {{ s.variant_c }}
+        </div>
+        <div class="variant" onclick="checkAnswer(this, '{{ s.variant_d|escapejs }}', '{{ s.togri_javob|escapejs }}')">
+            <b>D)</b> {{ s.variant_d }}
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Natija ko'rsatkich paneli -->
+    <div id="result-box">
+        <h3 style="color: white; border: none; margin: 0; font-size: 18px;">Natija:</h3>
+        <p style="margin: 5px 0;">To'g'ri: <span id="correct-count">0</span></p>
+        <p style="margin: 5px 0;">Xato: <span id="wrong-count">0</span></p>
+    </div>
+
+    <script>
+        // Hisoblagichlar
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+
+        function checkAnswer(element, selected, correct) {
+            let parent = element.parentElement;
+            let variants = parent.querySelectorAll('.variant');
+
+            // Bir marta javob tanlangach, boshqa variantlarni yopish
+            variants.forEach(v => v.classList.add('disabled'));
+
+            // To'g'ri yoki xatoligini tekshirish
+            if (selected === correct) {
+                element.classList.add('correct');
+                correctAnswers++;
+            } else {
+                element.classList.add('wrong');
+                wrongAnswers++;
+                
+                // Agar foydalanuvchi xato qilsa, to'g'ri javobni ham yashil qilib ko'rsatish
+                variants.forEach(v => {
+                    // Variant ichidagi matnni tozalab solishtirish
+                    let text = v.innerText.split(') ')[1]; 
+                    if (text === correct) {
+                        v.classList.add('correct');
+                    }
+                });
+            }
+
+            // Natija oynasini yangilash va ko'rsatish
+            document.getElementById('result-box').style.display = 'block';
+            document.getElementById('correct-count').innerText = correctAnswers;
+            document.getElementById('wrong-count').innerText = wrongAnswers;
+        }
+    </script>
+
+</body>
+</html>
