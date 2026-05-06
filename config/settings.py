@@ -9,7 +9,7 @@ SECRET_KEY = 'django-insecure-pd74kf!=i#7)!=snf31_a-41n2cz(v4br*v@1oy3!j%b+k8r9_
 # Debug rejimi (ishlab chiqish jarayonida True bo'lishi kerak)
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['yu2hihi.vercel.app']
 
 # ILOVALAR RO'YXATI
 INSTALLED_APPS = [
